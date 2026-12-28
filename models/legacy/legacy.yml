@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: customer_orders_legacy
+    description: >
+      Query original, sin refactorizar. No tocar: es la referencia para auditar fct_customer_orders.

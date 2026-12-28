@@ -17,3 +17,37 @@ models:
         tests:
           - unique
           - not_null
+  - name: fct_customer_orders
+    description: >
+      Una fila por orden, con sus pagos, datos del cliente y acumulados.
+      Refactor de customer_orders_legacy: debe dar exactamente el mismo resultado.
+    columns:
+      - name: order_id
+        description: The primary key for orders.
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Cliente que hizo la orden.
+      - name: order_placed_at
+        description: Fecha de la orden.
+      - name: order_status
+        description: Estado de la orden.
+      - name: total_amount_paid
+        description: Total pagado en dolares, sin contar pagos fallidos. Nulo si la orden no tiene pagos validos.
+      - name: payment_finalized_date
+        description: Fecha del ultimo pago valido.
+      - name: customer_first_name
+        description: Nombre del cliente.
+      - name: customer_last_name
+        description: Apellido del cliente.
+      - name: transaction_seq
+        description: Consecutivo de la orden entre todas las ordenes.
+      - name: customer_sales_seq
+        description: Consecutivo de la orden dentro del cliente.
+      - name: nvsr
+        description: "'new' si la orden es de la primera fecha de compra del cliente, si no 'return'."
+      - name: customer_lifetime_value
+        description: Total acumulado pagado por el cliente hasta esta orden.
+      - name: fdos
+        description: Fecha de la primera orden del cliente.

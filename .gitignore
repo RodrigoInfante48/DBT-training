@@ -4,3 +4,7 @@ target/
 dbt_packages/
 logs/
 dbt_internal_packages/
+
+# credenciales: nunca al repo
+profiles.yml
+*.json

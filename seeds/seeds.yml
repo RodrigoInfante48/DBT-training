@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: employees
+    description: Empleados de Jaffle Shop que tambien son clientes (datos ficticios del curso).
+    columns:
+      - name: employee_id
+        description: The primary key for employees.
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Cliente al que corresponde el empleado.

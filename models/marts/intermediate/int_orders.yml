@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_orders
+    description: Una fila por orden, con el total y la fecha del ultimo pago valido.
+    columns:
+      - name: order_id
+        description: The primary key for orders.
+        tests:
+          - unique
+          - not_null

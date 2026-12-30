@@ -1,21 +1,22 @@
 # DBT-training
 
 Proyecto de práctica de los cursos de dbt Learn, sobre BigQuery y los datos públicos `dbt-tutorial`.
-Curso actual: **Refactoring SQL for Modularity (VS Code)**.
+Cursos cubiertos: **Refactoring SQL for Modularity (VS Code)** y **Analyses and Seeds**.
 
-## Modelos
+## Carpetas
 
-| Carpeta | Qué hay |
-| --- | --- |
-| `models/staging/` | Primera capa: 1 modelo por tabla cruda, solo renombra y limpia. Aquí se declaran los `sources` (`src_*.yml`) |
-| `models/legacy/` | `customer_orders_legacy`: el query original. **No se toca**, es la referencia para auditar |
-| `models/marts/` | Última capa, la que consume el negocio. `fct_customer_orders` es el refactor del legacy |
+| Carpeta | Qué hay | Se corre con |
+| --- | --- | --- |
+| `models/staging/` | Primera capa: 1 modelo por tabla cruda, solo renombra y limpia. Aquí se declaran los `sources` (`src_*.yml`) | `dbt run` |
+| `models/marts/intermediate/` | `int_orders`: órdenes con sus pagos válidos, reutilizable | `dbt run` |
+| `models/marts/` | Última capa, la que consume el negocio. `fct_customer_orders` es el refactor del legacy | `dbt run` |
+| `models/legacy/` | `customer_orders_legacy`: el query original. **No se toca**, es la referencia para auditar | `dbt run` |
+| `analyses/` | Queries que no crean nada en el warehouse: `total_revenue` y la auditoría | `dbt compile` |
+| `seeds/` | CSV pequeños y estables: `employees` | `dbt seed` |
 
-`fct_customer_orders` se lee de arriba hacia abajo:
-
-1. **Import CTEs:** `customers`, `orders`, `payments`, con `source()`.
-2. **Logical CTEs:** cada subquery del legacy con nombre: `completed_payments`, `paid_orders`, `customer_orders`, `customer_running_total`.
-3. **Final CTE** y `select * from final`.
+```
+sources → staging → int_orders → fct_customer_orders
+```
 
 ## Correrlo en VS Code
 
@@ -39,16 +40,13 @@ default:            # igual que "profile:" en dbt_project.yml
 
 ```bash
 dbt debug
-dbt run -s customer_orders_legacy fct_customer_orders
-dbt test -s fct_customer_orders
+dbt build
 ```
 
 ## Comprobar que el refactor da lo mismo
 
-En la consola de BigQuery. Debe devolver **0 filas**:
-
-```sql
-(select * from `<dataset>.customer_orders_legacy` except distinct select * from `<dataset>.fct_customer_orders`)
-union all
-(select * from `<dataset>.fct_customer_orders` except distinct select * from `<dataset>.customer_orders_legacy`)
+```bash
+dbt compile -s audit_fct_customer_orders
 ```
+
+El SQL listo queda en `target/compiled/my_new_project/analyses/`. Pégalo en la consola de BigQuery: debe devolver **0 filas**.
